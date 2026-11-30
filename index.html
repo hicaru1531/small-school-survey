@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบสอบถามโครงการยกระดับคุณภาพโรงเรียนขนาดเล็ก</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #f0f4f8;
+    }
+    .option-card:hover {
+      border-color: #3b82f6;
+      background-color: #eff6ff;
+    }
+    input[type="radio"]:checked + .option-content {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+    input[type="radio"]:checked + .option-content .radio-circle {
+      border-color: #2563eb;
+      background-color: #2563eb;
+    }
+    input[type="radio"]:checked + .option-content .radio-dot {
+      transform: scale(1);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-16">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-blue-700 to-indigo-800 text-white shadow-lg">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+      <div class="inline-block bg-blue-500/30 border border-blue-300/30 rounded-full px-3 py-1 text-xs font-medium mb-3">
+        แบบสำรวจความคิดเห็น
+      </div>
+      <h1 class="text-2xl md:text-3xl font-bold leading-snug">
+        โครงการยกระดับคุณภาพโรงเรียนขนาดเล็ก
+      </h1>
+      <p class="text-blue-100 text-sm md:text-base mt-2">
+        กรุณาเลือกอำเภอ ค้นหาชื่อโรงเรียนของท่าน และเลือกคำตอบที่ตรงกับความคิดเห็นมากที่สุด
+      </p>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="max-w-3xl mx-auto px-4 mt-6">
+    <div class="flex bg-white p-1 rounded-xl shadow-sm border border-slate-200">
+      <button id="tab-form" onclick="switchTab('form')" class="flex-1 py-2.5 px-4 rounded-lg font-medium text-sm transition-all bg-blue-600 text-white shadow">
+        📝 ทำแบบสอบถาม
+      </button>
+      <button id="tab-summary" onclick="switchTab('summary')" class="flex-1 py-2.5 px-4 rounded-lg font-medium text-sm transition-all text-slate-600 hover:bg-slate-100">
+        📊 สรุปผล & ดาวน์โหลด Excel (<span id="response-count">0</span>)
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB 1: FORM -->
+  <main id="view-form" class="max-w-3xl mx-auto px-4 mt-6">
+    <form id="surveyForm" class="space-y-6">
+
+      <!-- Section 1: ข้อมูลโรงเรียน -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <h2 class="text-lg font-semibold text-slate-800 border-b border-slate-100 pb-3 mb-4 flex items-center gap-2">
+          <span class="bg-blue-100 text-blue-700 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold">1</span>
+          ข้อมูลสถานศึกษา
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- เลือกอำเภอ -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">
+              อำเภอ <span class="text-red-500">*</span>
+            </label>
+            <select id="districtSelect" required class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <option value="">-- กรุณาเลือกอำเภอ --</option>
+              <option value="ศรีสัชนาลัย">อำเภอศรีสัชนาลัย (38 โรงเรียน)</option>
+              <option value="ศรีสำโรง">อำเภอศรีสำโรง (23 โรงเรียน)</option>
+              <option value="สวรรคโลก">อำเภอสวรรคโลก (21 โรงเรียน)</option>
+              <option value="ศรีนคร">อำเภอศรีนคร (11 โรงเรียน)</option>
+              <option value="ทุ่งเสลี่ยม">อำเภอทุ่งเสลี่ยม (16 โรงเรียน)</option>
+            </select>
+          </div>
+
+          <!-- ค้นหาและเลือกโรงเรียน -->
+          <div class="relative" id="schoolDropdownContainer">
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">
+              ชื่อโรงเรียน (พิมพ์เพื่อค้นหา) <span class="text-red-500">*</span>
+            </label>
+            <div class="relative">
+              <input
+                type="text"
+                id="schoolSearchInput"
+                placeholder="เลือกอำเภอก่อน..."
+                disabled
+                autocomplete="off"
+                class="w-full rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 pr-10 text-slate-800 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed"
+              />
+              <button type="button" id="clearSchoolBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                ✕
+              </button>
+            </div>
+            <input type="hidden" id="selectedSchoolValue" required>
+
+            <!-- Dropdown List -->
+            <ul id="schoolListDropdown" class="hidden absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-xl bg-white py-1 shadow-xl border border-slate-200 text-sm">
+            </ul>
+          </div>
+        </div>
+        <p id="selectedSchoolBadge" class="hidden mt-3 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+          ✅ โรงเรียนที่เลือก: <strong id="badgeText"></strong>
+        </p>
+      </section>
+
+      <!-- Question 1 -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <h3 class="text-base md:text-lg font-semibold text-slate-800 mb-4 leading-relaxed">
+          ข้อ 1. ท่านคิดว่ารูปแบบการจัดการเรียนการสอนของโรงเรียนขนาดเล็ก ที่สามารถพัฒนาคุณภาพและประสิทธิภาพได้ <span class="text-red-500">*</span>
+        </h3>
+        <div class="space-y-3" id="q1-options"></div>
+      </section>
+
+      <!-- Question 2 -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <h3 class="text-base md:text-lg font-semibold text-slate-800 mb-4 leading-relaxed">
+          ข้อ 2. รูปแบบการจัดการเรียนการสอน ที่สามารถยกระดับคุณภาพโรงเรียนขนาดเล็ก <span class="text-red-500">*</span>
+        </h3>
+        <div class="space-y-3" id="q2-options"></div>
+      </section>
+
+      <!-- Question 3 -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <h3 class="text-base md:text-lg font-semibold text-slate-800 mb-4 leading-relaxed">
+          ข้อ 3. ท่านคิดว่าโรงเรียนท่าน ควรจัดการเรียนการสอนรูปแบบใด <span class="text-red-500">*</span>
+        </h3>
+        <div class="space-y-3" id="q3-options"></div>
+
+        <!-- ช่องระบุเพิ่มเติมสำหรับข้อ 3 -->
+        <div id="q3-other-box" class="hidden mt-3 pl-2">
+          <label class="block text-sm font-medium text-slate-700 mb-1">โปรดระบุรูปแบบเพิ่มเติม:</label>
+          <input type="text" id="q3OtherText" placeholder="พิมพ์รายละเอียดรูปแบบที่ท่านเสนอ..." class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+        </div>
+      </section>
+
+      <!-- Submit Button -->
+      <div class="pt-2">
+        <button type="submit" id="submitBtn" class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold py-4 px-6 rounded-2xl shadow-md hover:shadow-lg transition-all text-lg flex items-center justify-center gap-2">
+          <span>ส่งข้อมูลแบบสอบถาม</span>
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <!-- TAB 2: SUMMARY & EXPORT -->
+  <section id="view-summary" class="hidden max-w-3xl mx-auto px-4 mt-6 space-y-6">
+    
+    <!-- Action Bar -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-800">สรุปผลการตอบแบบสอบถาม</h2>
+        <p class="text-sm text-slate-500">ข้อมูลที่บันทึกไว้ในเครื่องนี้ (<span id="total-saved">0</span> รายการ)</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+          📥 ดาวน์โหลด Excel (.CSV)
+        </button>
+        <button onclick="clearAllData()" class="bg-red-50 hover:bg-red-100 text-red-600 text-sm font-medium px-3 py-2.5 rounded-xl transition">
+          ล้างข้อมูล
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div id="summary-charts" class="space-y-4"></div>
+
+    <!-- Data Table -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 font-semibold text-slate-800">
+        รายการข้อมูลล่าสุด
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4">เวลา</th>
+              <th class="py-3 px-4">อำเภอ</th>
+              <th class="py-3 px-4">โรงเรียน</th>
+              <th class="py-3 px-4">ข้อ 1</th>
+              <th class="py-3 px-4">ข้อ 2</th>
+              <th class="py-3 px-4">ข้อ 3</th>
+            </tr>
+          </thead>
+          <tbody id="responses-table-body" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="6" class="py-8 text-center text-slate-400">ยังไม่มีข้อมูลการตอบแบบสอบถาม</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Success Modal -->
+  <div id="successModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center shadow-2xl">
+      <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">
+        ✓
+      </div>
+      <h3 class="text-xl font-bold text-slate-800">บันทึกข้อมูลเรียบร้อยแล้ว</h3>
+      <p class="text-slate-600 text-sm mt-2">ขอบคุณที่ร่วมตอบแบบสอบถามโครงการยกระดับคุณภาพโรงเรียนขนาดเล็ก</p>
+      <div class="mt-6 flex gap-3">
+        <button onclick="closeModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium py-2.5 rounded-xl transition">
+          ทำแบบสอบถามเพิ่ม
+        </button>
+        <button onclick="closeModal(); switchTab('summary');" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-xl transition">
+          ดูสรุปผล
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // ตั้งค่า Google Apps Script Web App URL (ถ้ามี)
+    // นำ URL ที่ได้จากการ Deploy Google Apps Script มาใส่ในเครื่องหมายคำพูดด้านล่าง
+    // ==========================================
+    const GOOGLE_SCRIPT_URL = ""; 
+
+    // ข้อมูลรายชื่อโรงเรียนแยกตามอำเภอ
+    const SCHOOLS_DATA = {
+      "ศรีสัชนาลัย": [
+        "บ้านเกาะน้อย", "บ้านป่ายาง", "บ้านป่างิ้ว(ราษฎร์บำรุง)", "บ้านศาลาไก่ฟุบ",
+        "หมอนสูงประชาสรรค์", "แม่สานสามัคคี", "บ้านแม่ราก", "วัดตลิ่งชัน",
+        "บ้านป่าคา", "บ้านห้วยหยวก", "บ้านแม่ฮู้", "บ้านพระปรางค์",
+        "บ้านแม่สาน", "วัดภูนก", "บ้านดอนระเบียง", "บ้านดงยาง",
+        "บ้านปากสาน", "บ้านปางสา", "บ้านดอยไก่เขี่ย", "บ้านลำโชค",
+        "บ้านแม่คุ", "บ้านปากสิน(ตันประชานุเคราะห์)", "บ้านวังยายมาก", "บ้านแม่สำ",
+        "บ้านห้วยตม", "บ้านสะท้อ", "บ้านร้องตลาด(ประชานุเคราะห์)", "บ้านหนองบัว",
+        "บ้านโป่งตีนตั่ง", "บ้านห้วยติ่ง", "หนองอ้อบำเพ็ญ", "บ้านดงย่าปา",
+        "บ้านทุ่งพล้อ", "วัดแสนตอ", "บ้านนาต้นจั่น", "วัดเกาะน้อย",
+        "บ้านท่าชัย", "วัดโบราณหลวง"
+      ],
+      "ศรีสำโรง": [
+        "บ้านโคกกะทือ", "บ้านสันติพิทยาคาร", "บ้านวังไฟไหม้", "บ้านหนองแหน",
+        "บ้านโซกเปือย", "บ้านนาขุนไกร", "บ้านวังสมบูรณ์", "วัดบ้านกรุ",
+        "วัดเกาะ", "บ้านนา", "บ้านวังทอง", "บ้านวังตามน(น้อยประชาสรรค์)",
+        "บ้านหนองยาว", "บ้านเตว็ดกลาง", "วัดศรีสังวร", "เทวัญอำนวยวิทย์",
+        "บ้านทับผึ้ง", "บ้านวังลึก(ยุวนาฎชนูทิศ)", "บ้านสันติสุข", "บ้านราวต้นจันทน์",
+        "บ้านเกาะตาเลี้ยง(ทองดีประชานุกูล)", "บ้านเตว็ดนอก(สร้อยสนประชาสรรค์)", "บ้านดอนจันทร์"
+      ],
+      "สวรรคโลก": [
+        "บ้านท่าทอง", "ไทยรัฐวิทยา  30 (ศรีสังวร)", "วัดป่าถ่อน", "วัดคุ้งยาง",
+        "บ้านไผ่ตะล่อม", "วัดกรงทอง", "บ้านวัดโบสถ์", "วัดไผ่ล้อม",
+        "ชุมชนบ้านคลองยาง", "วัดคลองกระจง", "บ้านนาพง", "บ้านคลองแห้ง",
+        "วัดหนองโว้ง(อรรถกิจวิทยาคาร)", "มิตรภาพที่ 38(บ้านหนองเรียง)", "บ้านไม้งาม", "บ้านวังแร่",
+        "บ้านใหม่โพธิ์งาม", "บ้านป่ากุมเกาะ", "บ้านเขาทอง", "บ้านหนองป่าตอ",
+        "บ้านขอนซุง"
+      ],
+      "ศรีนคร": [
+        "บ้านทุ่งมหาชัย", "บ้านดงจันทน์", "วัดบ้านคลอง", "บ้านตาลพร้า",
+        "บ้านบึงงาม", "วัดศิริบูรณาราม", "บ้านบึงสวย", "โรตารี่สวรรคโลก 1",
+        "วัดบ้านเหมือง", "บ้านน้ำขุม", "บ้านหนองบัว"
+      ],
+      "ทุ่งเสลี่ยม": [
+        "บ้านแสงสว่าง", "บ้านแม่บ่อทอง", "บ้านแม่ทุเลาใน", "บ้านห้วยเจริญ",
+        "บ้านฝั่งหมิ่น", "บ้านธารน้ำทิพย์", "บ้านคลองสำราญ", "บ้านวังธาร",
+        "บ้านโป่งฝาง", "เชิงผา", "บ้านหนองหมื่นชัย", "บ้านแม่ทุเลา",
+        "บ้านหนองผักบุ้ง", "บ้านหัวฝาย", "บ้านธารชะอม", "บ้านท่าวิเศษ"
+      ]
+    };
+
+    // ตัวเลือกคำตอบ
+    const BASE_OPTIONS = [
+      {
+        code: "S1",
+        title: "S1 แบบเรียนรวม",
+        desc: "นำนักเรียนและทรัพยากรมารวมกับโรงเรียนหลัก"
+      },
+      {
+        code: "S2",
+        title: "S2 แบบเครือข่าย",
+        desc: "เกื้อกูลกันในพื้นที่ ใช้ทรัพยากร ครู และแหล่งเรียนรู้ร่วมกันแบบ Cluster"
+      },
+      {
+        code: "S3",
+        title: "S3 แบบเทคโนโลยี",
+        desc: "จัดการเรียนการสอนผ่านสื่อทางไกล DLTV แพลตฟอร์ม และสื่อดิจิทัลอื่น"
+      },
+      {
+        code: "S4",
+        title: "S4 แบบ Stand Alone",
+        desc: "ต้องอยู่ได้ด้วยตนเอง บริหารจัดการได้ในพื้นที่ห่างไกลทุรกันดาร การคมนาคมไม่ปลอดภัยในการนำนักเรียนไปเรียนรวม"
+      }
+    ];
+
+    const Q3_OPTIONS = [
+      ...BASE_OPTIONS,
+      {
+        code: "OTHER",
+        title: "อื่นๆ โปรดระบุ",
+        desc: "ระบุรูปแบบการจัดการเรียนการสอนที่เหมาะสมกับบริบทโรงเรียนของท่าน"
+      }
+    ];
+
+    // สร้างปุ่มตัวเลือกคำถาม
+    function renderOptions(containerId, questionName, optionsList) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = optionsList.map(opt => `
+        <label class="block cursor-pointer select-none">
+          <input type="radio" name="${questionName}" value="${opt.code}" required class="sr-only" onchange="handleOptionChange('${questionName}', '${opt.code}')">
+          <div class="option-card option-content border-2 border-slate-200 rounded-xl p-4 transition-all flex items-start gap-3.5">
+            <div class="radio-circle w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center mt-0.5 shrink-0 transition-colors">
+              <div class="radio-dot w-2 h-2 rounded-full bg-white transform scale-0 transition-transform"></div>
+            </div>
+            <div>
+              <div class="font-semibold text-slate-800">${opt.title}</div>
+              <div class="text-sm text-slate-500 mt-0.5 leading-relaxed">${opt.desc}</div>
+            </div>
+          </div>
+        </label>
+      `).join('');
+    }
+
+    renderOptions('q1-options', 'q1', BASE_OPTIONS);
+    renderOptions('q2-options', 'q2', BASE_OPTIONS);
+    renderOptions('q3-options', 'q3', Q3_OPTIONS);
+
+    // จัดการเมื่อเลือก "อื่นๆ" ในข้อ 3
+    function handleOptionChange(qName, val) {
+      if (qName === 'q3') {
+        const otherBox = document.getElementById('q3-other-box');
+        const otherInput = document.getElementById('q3OtherText');
+        if (val === 'OTHER') {
+          otherBox.classList.remove('hidden');
+          otherInput.required = true;
+          otherInput.focus();
+        } else {
+          otherBox.classList.add('hidden');
+          otherInput.required = false;
+          otherInput.value = '';
+        }
+      }
+    }
+
+    // ระบบเลือกอำเภอและค้นหาโรงเรียน
+    const districtSelect = document.getElementById('districtSelect');
+    const schoolSearchInput = document.getElementById('schoolSearchInput');
+    const schoolListDropdown = document.getElementById('schoolListDropdown');
+    const selectedSchoolValue = document.getElementById('selectedSchoolValue');
+    const selectedSchoolBadge = document.getElementById('selectedSchoolBadge');
+    const badgeText = document.getElementById('badgeText');
+    const clearSchoolBtn = document.getElementById('clearSchoolBtn');
+
+    let currentSchools = [];
+
+    districtSelect.addEventListener('change', () => {
+      const district = districtSelect.value;
+      selectedSchoolValue.value = '';
+      schoolSearchInput.value = '';
+      selectedSchoolBadge.classList.add('hidden');
+      clearSchoolBtn.classList.add('hidden');
+
+      if (district && SCHOOLS_DATA[district]) {
+        currentSchools = SCHOOLS_DATA[district];
+        schoolSearchInput.disabled = false;
+        schoolSearchInput.classList.remove('bg-slate-100');
+        schoolSearchInput.classList.add('bg-white');
+        schoolSearchInput.placeholder = `พิมพ์ชื่อโรงเรียนใน อ.${district}...`;
+        renderSchoolDropdown('');
+        schoolListDropdown.classList.remove('hidden');
+        schoolSearchInput.focus();
+      } else {
+        currentSchools = [];
+        schoolSearchInput.disabled = true;
+        schoolSearchInput.classList.add('bg-slate-100');
+        schoolSearchInput.placeholder = 'เลือกอำเภอก่อน...';
+        schoolListDropdown.classList.add('hidden');
+      }
+    });
+
+    function renderSchoolDropdown(filterText) {
+      const filtered = currentSchools.filter(s => s.toLowerCase().includes(filterText.toLowerCase()));
+      if (filtered.length === 0) {
+        schoolListDropdown.innerHTML = `<li class="px-4 py-3 text-slate-400 text-center">ไม่พบชื่อโรงเรียนที่ค้นหา</li>`;
+        return;
+      }
+      schoolListDropdown.innerHTML = filtered.map((school, idx) => `
+        <li onclick="selectSchool('${school.replace(/'/g, "\\'")}')" class="px-4 py-2.5 hover:bg-blue-50 cursor-pointer flex items-center justify-between border-b border-slate-50 last:border-none">
+          <span class="font-medium text-slate-700">${school}</span>
+          <span class="text-xs text-slate-400">เลือก</span>
+        </li>
+      `).join('');
+    }
+
+    schoolSearchInput.addEventListener('input', (e) => {
+      const val = e.target.value;
+      selectedSchoolValue.value = '';
+      selectedSchoolBadge.classList.add('hidden');
+      clearSchoolBtn.classList.toggle('hidden', val.length === 0);
+      renderSchoolDropdown(val);
+      schoolListDropdown.classList.remove('hidden');
+    });
+
+    schoolSearchInput.addEventListener('focus', () => {
+      if (!schoolSearchInput.disabled) {
+        renderSchoolDropdown(schoolSearchInput.value);
+        schoolListDropdown.classList.remove('hidden');
+      }
+    });
+
+    clearSchoolBtn.addEventListener('click', () => {
+      schoolSearchInput.value = '';
+      selectedSchoolValue.value = '';
+      selectedSchoolBadge.classList.add('hidden');
+      clearSchoolBtn.classList.add('hidden');
+      renderSchoolDropdown('');
+      schoolSearchInput.focus();
+    });
+
+    function selectSchool(schoolName) {
+      schoolSearchInput.value = schoolName;
+      selectedSchoolValue.value = schoolName;
+      badgeText.textContent = `โรงเรียน${schoolName} (อ.${districtSelect.value})`;
+      selectedSchoolBadge.classList.remove('hidden');
+      clearSchoolBtn.classList.remove('hidden');
+      schoolListDropdown.classList.add('hidden');
+    }
+
+    // ปิด Dropdown เมื่อคลิกข้างนอก
+    document.addEventListener('click', (e) => {
+      if (!document.getElementById('schoolDropdownContainer').contains(e.target)) {
+        schoolListDropdown.classList.add('hidden');
+      }
+    });
+
+    // จัดการข้อมูล LocalStorage & Submit
+    const STORAGE_KEY = 'small_school_survey_data';
+
+    function getSavedResponses() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+
+    function updateCounter() {
+      const count = getSavedResponses().length;
+      document.getElementById('response-count').textContent = count;
+      document.getElementById('total-saved').textContent = count;
+    }
+
+    document.getElementById('surveyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (!selectedSchoolValue.value) {
+        alert('กรุณาเลือกชื่อโรงเรียนจากรายการที่ค้นหาครับ');
+        schoolSearchInput.focus();
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      const originalBtnText = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '⏳ กำลังบันทึกข้อมูล...';
+
+      const formData = new FormData(e.target);
+      const q3Val = formData.get('q3');
+      const q3Detail = q3Val === 'OTHER' ? `อื่นๆ (${document.getElementById('q3OtherText').value.trim()})` : q3Val;
+
+      const record = {
+        timestamp: new Date().toLocaleString('th-TH'),
+        district: districtSelect.value,
+        school: selectedSchoolValue.value,
+        q1: formData.get('q1'),
+        q2: formData.get('q2'),
+        q3: q3Detail
+      };
+
+      // 1. บันทึกลง LocalStorage เสมอเพื่อให้ดูสรุปและ Export Excel หน้าเว็บได้ทันที
+      const existing = getSavedResponses();
+      existing.unshift(record);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+
+      // 2. หากมีการตั้งค่า Google Apps Script URL ให้ส่งข้อมูลเข้า Google Sheets ด้วย
+      if (GOOGLE_SCRIPT_URL) {
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(record)
+          });
+        } catch (err) {
+          console.error('Google Sheets Sync Error:', err);
+        }
+      }
+
+      // รีเซ็ตฟอร์ม
+      e.target.reset();
+      selectedSchoolValue.value = '';
+      selectedSchoolBadge.classList.add('hidden');
+      clearSchoolBtn.classList.add('hidden');
+      schoolSearchInput.disabled = true;
+      schoolSearchInput.classList.add('bg-slate-100');
+      schoolSearchInput.placeholder = 'เลือกอำเภอก่อน...';
+      document.getElementById('q3-other-box').classList.add('hidden');
+
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = originalBtnText;
+      updateCounter();
+      document.getElementById('successModal').classList.remove('hidden');
+    });
+
+    function closeModal() {
+      document.getElementById('successModal').classList.add('hidden');
+    }
+
+    // สลับหน้า Tab
+    function switchTab(tab) {
+      const formView = document.getElementById('view-form');
+      const summaryView = document.getElementById('view-summary');
+      const tabFormBtn = document.getElementById('tab-form');
+      const tabSummaryBtn = document.getElementById('tab-summary');
+
+      if (tab === 'form') {
+        formView.classList.remove('hidden');
+        summaryView.classList.add('hidden');
+        tabFormBtn.className = 'flex-1 py-2.5 px-4 rounded-lg font-medium text-sm transition-all bg-blue-600 text-white shadow';
+        tabSummaryBtn.className = 'flex-1 py-2.5 px-4 rounded-lg font-medium text-sm transition-all text-slate-600 hover:bg-slate-100';
+      } else {
+        formView.classList.add('hidden');
+        summaryView.classList.remove('hidden');
+        tabSummaryBtn.className = 'flex-1 py-2.5 px-4 rounded-lg font-medium text-sm transition-all bg-blue-600 text-white shadow';
+        tabFormBtn.className = 'flex-1 py-2.5 px-4 rounded-lg font-medium text-sm transition-all text-slate-600 hover:bg-slate-100';
+        renderSummary();
+      }
+    }
+
+    // แสดงผลสรุปสถิติ
+    function renderSummary() {
+      const data = getSavedResponses();
+      const total = data.length;
+      const tbody = document.getElementById('responses-table-body');
+      const chartsContainer = document.getElementById('summary-charts');
+
+      if (total === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">ยังไม่มีข้อมูลการตอบแบบสอบถาม</td></tr>`;
+        chartsContainer.innerHTML = '';
+        return;
+      }
+
+      // ตารางข้อมูล
+      tbody.innerHTML = data.map(row => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${row.timestamp}</td>
+          <td class="py-3 px-4 font-medium">${row.district}</td>
+          <td class="py-3 px-4">${row.school}</td>
+          <td class="py-3 px-4"><span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2 py-0.5 rounded">${row.q1}</span></td>
+          <td class="py-3 px-4"><span class="bg-indigo-100 text-indigo-800 text-xs font-semibold px-2 py-0.5 rounded">${row.q2}</span></td>
+          <td class="py-3 px-4"><span class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2 py-0.5 rounded">${row.q3}</span></td>
+        </tr>
+      `).join('');
+
+      // สรุปกราฟแท่งแต่ละข้อ
+      const questions = [
+        { key: 'q1', title: 'ข้อ 1. รูปแบบที่สามารถพัฒนาคุณภาพและประสิทธิภาพได้' },
+        { key: 'q2', title: 'ข้อ 2. รูปแบบที่สามารถยกระดับคุณภาพโรงเรียนขนาดเล็ก' },
+        { key: 'q3', title: 'ข้อ 3. รูปแบบที่โรงเรียนควรจัดการเรียนการสอน' }
+      ];
+
+      const choices = ['S1', 'S2', 'S3', 'S4', 'อื่นๆ'];
+
+      chartsContainer.innerHTML = questions.map(q => {
+        const counts = { S1: 0, S2: 0, S3: 0, S4: 0, 'อื่นๆ': 0 };
+        data.forEach(item => {
+          const val = item[q.key];
+          if (val.startsWith('S1')) counts.S1++;
+          else if (val.startsWith('S2')) counts.S2++;
+          else if (val.startsWith('S3')) counts.S3++;
+          else if (val.startsWith('S4')) counts.S4++;
+          else counts['อื่นๆ']++;
+        });
+
+        const barsHtml = choices.map(c => {
+          if (c === 'อื่นๆ' && q.key !== 'q3') return '';
+          const count = counts[c];
+          const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+          return `
+            <div class="mt-2.5">
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span>${c}</span>
+                <span>${count} คน (${pct}%)</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                <div class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <h4 class="font-semibold text-slate-800 text-sm mb-2">${q.title}</h4>
+            ${barsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ดาวน์โหลดไฟล์ CSV (รองรับภาษาไทยใน Excel)
+    function exportToCSV() {
+      const data = getSavedResponses();
+      if (data.length === 0) {
+        alert('ยังไม่มีข้อมูลสำหรับดาวน์โหลด');
+        return;
+      }
+
+      const headers = ['วันเวลาที่ส่ง', 'อำเภอ', 'ชื่อโรงเรียน', 'ข้อ 1 รูปแบบพัฒนาคุณภาพ', 'ข้อ 2 รูปแบบยกระดับคุณภาพ', 'ข้อ 3 รูปแบบที่โรงเรียนควรใช้'];
+      const csvRows = [
+        headers.join(','),
+        ...data.map(row => [
+          `"${row.timestamp}"`,
+          `"${row.district}"`,
+          `"${row.school}"`,
+          `"${row.q1}"`,
+          `"${row.q2}"`,
+          `"${row.q3.replace(/"/g, '""')}"`
+        ].join(','))
+      ];
+
+      // ใส่ BOM (\uFEFF) เพื่อให้เปิดใน Excel แล้วภาษาไทยอ่านออก 100%
+      const csvString = '\uFEFF' + csvRows.join('\n');
+      const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ผลสำรวจโรงเรียนขนาดเล็ก_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearAllData() {
+      if (confirm('คุณต้องการล้างข้อมูลทั้งหมดที่บันทึกไว้ในเครื่องนี้ใช่หรือไม่?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        updateCounter();
+        renderSummary();
+      }
+    }
+
+    // เริ่มต้นทำงาน
+    updateCounter();
+  </script>
+</body>
+</html>
